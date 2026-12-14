@@ -1,0 +1,148 @@
+@import url("https://fonts.googleapis.com/css2?family=Elms+Sans:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+:root {
+  /* Brand & Accent Colors (extracted from OpsPort Figma) */
+  --ops-primary: #0d47a1;
+  --ops-primary-hover: #0a3882;
+  --ops-accent: #2196f3;
+  --ops-accent-hover: #1976d2;
+  --ops-tint-soft: #e3f2fd;
+  --ops-tint-neutral: #eaeef7;
+
+  /* Surfaces & Text */
+  --ops-bg: #fafbff;
+  --ops-surface: #fefefe;
+  --ops-border: #e2e8f0;
+  --ops-text: #222222;
+  --ops-text-muted: #64748b;
+
+  /* Semantic Status */
+  --ops-success: #21a43b;
+  --ops-success-bg: #e9f7ec;
+  --ops-info: #2563eb;
+  --ops-info-bg: #eff4ff;
+  --ops-warning: #b45309;
+  --ops-warning-bg: #fef3c7;
+  --ops-danger: #a42121;
+  --ops-danger-bg: #fdecec;
+
+  /* Typography */
+  --font-ops: "Elms Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Radii & Shadows */
+  --radius-card: 1.25rem;
+  --radius-pill: 9999px;
+  --shadow-card: 0 2px 12px -2px rgba(13, 71, 161, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-float: 0 10px 30px -6px rgba(13, 71, 161, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
+
+  /* Motion Tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+}
+
+@theme inline {
+  --color-ops-primary: var(--ops-primary);
+  --color-ops-primary-hover: var(--ops-primary-hover);
+  --color-ops-accent: var(--ops-accent);
+  --color-ops-accent-hover: var(--ops-accent-hover);
+  --color-ops-tint-soft: var(--ops-tint-soft);
+  --color-ops-tint-neutral: var(--ops-tint-neutral);
+  --color-ops-bg: var(--ops-bg);
+  --color-ops-surface: var(--ops-surface);
+  --color-ops-border: var(--ops-border);
+  --color-ops-text: var(--ops-text);
+  --color-ops-text-muted: var(--ops-text-muted);
+  --color-ops-success: var(--ops-success);
+  --color-ops-success-bg: var(--ops-success-bg);
+  --color-ops-info: var(--ops-info);
+  --color-ops-info-bg: var(--ops-info-bg);
+  --color-ops-warning: var(--ops-warning);
+  --color-ops-warning-bg: var(--ops-warning-bg);
+  --color-ops-danger: var(--ops-danger);
+  --color-ops-danger-bg: var(--ops-danger-bg);
+  --font-sans: var(--font-ops);
+}
+
+html,
+body {
+  background-color: var(--ops-bg);
+  color: var(--ops-text);
+  font-family: var(--font-ops);
+  letter-spacing: -0.02em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--ops-accent);
+  outline-offset: 2px;
+}
+
+@keyframes ops-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ops-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ops-drawer-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.ops-enter {
+  animation: ops-fade-up var(--duration-normal) var(--ease-out) both;
+}
+
+.ops-popover-enter {
+  transform-origin: top right;
+  animation: ops-popover-in var(--duration-fast) var(--ease-out) both;
+}
+
+.ops-drawer-enter {
+  animation: ops-drawer-in 240ms var(--ease-drawer) both;
+}
+
+.ops-banner-enter {
+  animation: ops-fade-up var(--duration-fast) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-enter,
+  .ops-popover-enter,
+  .ops-drawer-enter,
+  .ops-banner-enter {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

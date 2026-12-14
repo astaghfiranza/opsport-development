@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN_HR
+}
+
+enum AttendanceStatus {
+  WORKING
+  ON_BREAK
+  FINISHED
+  INCOMPLETE
+}
+
+enum Punctuality {
+  ON_TIME
+  LATE
+}
+
+enum WorkArrangement {
+  OFFICE
+  REMOTE
+  BUSINESS_TRIP
+  FIELD
+}
+
+enum VerificationMethod {
+  NONE
+  FACE_SCAN
+}
+
+enum LeaveType {
+  ANNUAL
+  SICK
+  COMPENSATORY
+  MENSTRUAL
+  UNPAID
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum EmploymentType {
+  FULL_TIME
+  CONTRACT
+  PROBATION
+}
+
+model User {
+  id                String             @id @default(cuid())
+  email             String             @unique
+  name              String
+  passwordHash      String
+  role              Role               @default(USER)
+  isActive          Boolean            @default(true)
+  employmentType    EmploymentType     @default(FULL_TIME)
+  department        String             @default("Operations")
+  jobTitle          String             @default("Team Member")
+  avatarUrl         String?
+  joinDate          DateTime           @default(now())
+  employmentEnd     DateTime?
+  probationEnd      DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  attendances       AttendanceRecord[]
+  leaveBalances     LeaveBalance[]
+  leaveRequests     LeaveRequest[]     @relation("EmployeeLeaves")
+  reviewedLeaves    LeaveRequest[]     @relation("ReviewerLeaves")
+  overtimeRequests  OvertimeRequest[]  @relation("EmployeeOvertimes")
+  reviewedOvertimes OvertimeRequest[]  @relation("ReviewerOvertimes")
+  notifications     Notification[]
+}
+
+model AttendanceRecord {
+  id                 String             @id @default(cuid())
+  userId             String
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workDate           String             // YYYY-MM-DD in local org date
+  clockInAt          DateTime
+  clockOutAt         DateTime?
+  status             AttendanceStatus   @default(WORKING)
+  punctuality        Punctuality        @default(ON_TIME)
+  workArrangement    WorkArrangement    @default(OFFICE)
+  verificationMethod VerificationMethod @default(NONE)
+  notes              String?
+  breakStartedAt     DateTime?
+  totalBreakMinutes  Int                @default(0)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@unique([userId, workDate])
+  @@index([userId, clockInAt])
+}
+
+model LeaveBalance {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leaveType  LeaveType
+  year       Int
+  totalQuota Float
+  usedQuota  Float     @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([userId, leaveType, year])
+}
+
+model LeaveRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  user              User          @relation("EmployeeLeaves", fields: [userId], references: [id], onDelete: Cascade)
+  leaveType         LeaveType
+  startDate         String        // YYYY-MM-DD
+  endDate           String        // YYYY-MM-DD
+  isHalfDay         Boolean       @default(false)
+  daysCount         Float
+  reason            String
+  attachmentName    String?
+  attachmentDataUrl String?
+  status            RequestStatus @default(PENDING)
+  reviewedById      String?
+  reviewedBy        User?         @relation("ReviewerLeaves", fields: [reviewedById], references: [id])
+  reviewedAt        DateTime?
+  reviewNote        String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model OvertimeRequest {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation("EmployeeOvertimes", fields: [userId], references: [id], onDelete: Cascade)
+  workDate        String        // YYYY-MM-DD
+  startTime       String        // HH:mm
+  endTime         String        // HH:mm
+  durationMinutes Int
+  reason          String
+  status          RequestStatus @default(PENDING)
+  reviewedById    String?
+  reviewedBy      User?         @relation("ReviewerOvertimes", fields: [reviewedById], references: [id])
+  reviewedAt      DateTime?
+  reviewNote      String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model OrganizationSettings {
+  id              String   @id @default("default")
+  orgName         String   @default("OpsPort Office")
+  orgAddress      String   @default("")
+  orgIndustry     String   @default("")
+  orgContactEmail String   @default("")
+  timezone        String   @default("Asia/Jakarta")
+  shiftStart      String   @default("08:00")
+  shiftEnd        String   @default("17:00")
+  graceMinutes    Int      @default(15)
+  updatedAt       DateTime @updatedAt
+}
+
+model PublicHoliday {
+  id        String   @id @default(cuid())
+  date      String   @unique // YYYY-MM-DD
+  name      String
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead, createdAt])
+}
