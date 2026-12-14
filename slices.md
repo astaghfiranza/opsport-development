@@ -1,6 +1,7 @@
 # slices.md — Vertical Slice Delivery Plan
 
 Each slice delivers a complete, testable end-to-end capability (UI + state + API/persistence + role permissions + empty/loading/error/success states).
+---
 
 ---
 
